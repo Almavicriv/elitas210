@@ -1,6 +1,6 @@
 {
-  "name": "אליטס",
-  "short_name": "אליטס",
+  "name": "איתן",
+  "short_name": "איתן",
   "description": "משחק מילים לחיל האוויר",
   "lang": "he",
   "dir": "rtl",
@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4fbff",
-  "theme_color": "#1e6fb8",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "icons/icon-192.png",

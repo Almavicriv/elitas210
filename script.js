@@ -2,7 +2,7 @@
   "use strict";
 
   // ===================== Constants =====================
-  var TEAM_COLORS = ["#e6503a", "#2fb45a", "#7a5cff", "#f2b632"];
+  var TEAM_COLORS = ["#e11d2a", "#ffffff", "#6e6e6e", "#000000"];
   var DEFAULT_TEAM_NAMES = [
     "טייסת האליאס",
     "הכטבמים המתפוצצים",
@@ -249,6 +249,18 @@
       var parsed = JSON.parse(raw);
       if (!parsed || !parsed.settings) return false;
       state = parsed;
+      // משחק שמור שכבר יש בו מנצחת (משמירה ישנה) - לא משחזרים אותו
+      if (state.game && state.game.teams && state.game.teams.some(function (t) {
+        return t.position >= BOARD_STEPS;
+      })) {
+        state.game = null;
+      }
+      // משחק שמור מגרסה קודמת: מעדכנים את צבעי הקבוצות לערכת הצבעים הנוכחית
+      if (state.game && state.game.teams) {
+        state.game.teams.forEach(function (team, i) {
+          team.color = TEAM_COLORS[i];
+        });
+      }
       return true;
     } catch (e) {
       return false;
@@ -325,12 +337,36 @@
   // ===================== Screen management =====================
   function showScreen(name) {
     state.screen = name;
+    document.body.setAttribute("data-screen", name);
     var screens = document.querySelectorAll(".screen");
     for (var i = 0; i < screens.length; i++) {
       screens[i].classList.toggle("active", screens[i].id === "screen-" + name);
     }
     document.body.classList.toggle("hide-header-ingame", name === "cardgame");
+    if (name === "victory") launchConfetti();
     saveState();
+  }
+
+  // קונפטי אדום-לבן במסך הניצחון
+  function launchConfetti() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var layer = document.createElement("div");
+    layer.className = "confetti-layer";
+    var colors = ["#e5232a", "#ffffff", "#e5232a", "#8f1418"];
+    for (var i = 0; i < 70; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = Math.random() * 0.8 + "s";
+      p.style.animationDuration = 2.2 + Math.random() * 1.8 + "s";
+      p.style.setProperty("--drift", (Math.random() * 160 - 80).toFixed(0) + "px");
+      p.style.setProperty("--spin", (Math.random() * 900 + 360).toFixed(0) + "deg");
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () {
+      if (layer.parentNode) layer.parentNode.removeChild(layer);
+    }, 5000);
   }
 
   function openModal(id) {
@@ -576,8 +612,11 @@
     svg.appendChild(svgEl("path", { d: fullD, class: "board-path-bg" }));
     svg.appendChild(svgEl("path", { d: fullD, class: "board-path" }));
 
-    // מסלול ההתקדמות של כל קבוצה
-    g.teams.forEach(function (team) {
+    // מסלול ההתקדמות של כל קבוצה — הארוך מצויר ראשון כדי שלא יסתיר את הקצרים
+    var trailOrder = g.teams.slice().sort(function (a, b) {
+      return b.position - a.position;
+    });
+    trailOrder.forEach(function (team) {
       var pos = clamp(team.position, 0, BOARD_STEPS);
       if (pos === 0) return;
       svg.appendChild(
@@ -585,7 +624,7 @@
           d: pointsToPath(points.slice(0, pos + 1)),
           class: "board-progress-trail",
           stroke: team.color,
-          opacity: "0.55",
+          opacity: "0.9",
         })
       );
     });
@@ -847,6 +886,7 @@
       while (shown + 1 < COUNTDOWN_MARKS_SEC.length && t >= COUNTDOWN_MARKS_SEC[shown + 1].at) {
         shown++;
         $("countdown-number").textContent = COUNTDOWN_MARKS_SEC[shown].text;
+        replayAnim($("countdown-number"), "pop-big");
       }
       if (t >= COUNTDOWN_GO_SEC) {
         clearCountdownTimeouts();
@@ -864,9 +904,20 @@
     startTimer();
   }
 
-  function renderCardGame() {
+  // מפעיל מחדש אנימציית CSS על אלמנט (גם אם אותה מחלקה כבר הופעלה)
+  function replayAnim(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function renderCardGame(result) {
     var g = state.game;
     $("active-word").textContent = g.currentCard[g.currentWordIndex];
+    replayAnim($("active-word"), "word-in");
+    if (result) replayAnim($("word-card"), result === "correct" ? "flash-correct" : "flash-skip");
+    if (result) replayAnim($(result === "correct" ? "stat-correct" : "stat-skipped"), "pop");
     $("stat-correct").textContent = "✓ " + g.round.correct;
     $("stat-skipped").textContent = "✕ " + g.round.skipped;
   }
@@ -889,6 +940,7 @@
     var t = state.game.round.timeLeft;
     var el = $("cardgame-timer");
     el.textContent = String(t);
+    if (t <= 10 && t > 0) replayAnim(el, "tick");
     el.classList.toggle("timer-warning", t <= 3 && t > 0);
   }
 
@@ -929,7 +981,7 @@
       if (timeWasUp) {
         goToSummary();
       } else {
-        renderCardGame();
+        renderCardGame("correct");
         saveState();
       }
     });
@@ -946,7 +998,7 @@
       if (timeWasUp) {
         goToSummary();
       } else {
-        renderCardGame();
+        renderCardGame("skip");
         saveState();
       }
     });
@@ -1093,6 +1145,9 @@
     timerIntervalId = null;
     var team = state.game.teams[teamIndex];
     $("victory-team-name").textContent = team.name;
+    // המשחק נגמר: מוחקים אותו מהשמירה כדי שריסטרט יתחיל משחק חדש ולא יציג את המנצחים הקודמים
+    state.game = null;
+    displayedPositions = null;
     showScreen("victory");
   }
 
@@ -1136,21 +1191,6 @@
       case "cardgame":
         if (state.game.round && state.game.currentCard && state.game.round.timeLeft > 0) {
           resumeCardGame();
-        } else {
-          goToBoard();
-        }
-        break;
-      case "victory":
-        if (state.game.teams && state.game.teams.length) {
-          var winner = state.game.teams.filter(function (t) {
-            return t.position >= BOARD_STEPS;
-          })[0];
-          if (winner) {
-            $("victory-team-name").textContent = winner.name;
-            showScreen("victory");
-          } else {
-            goToBoard();
-          }
         } else {
           goToBoard();
         }
