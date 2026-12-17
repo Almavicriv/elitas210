@@ -94,23 +94,23 @@ input[type="number"] {
 
 @keyframes fly-climb {
   0% { transform: translate(-15vw, 0) rotate(-5deg); opacity: 0; }
-  8% { opacity: 0.95; }
-  92% { opacity: 0.95; }
+  8% { opacity: 0.4; }
+  92% { opacity: 0.4; }
   100% { transform: translate(115vw, -9vh) rotate(-5deg); opacity: 0; }
 }
 
 @keyframes fly-climb-steep {
   0% { transform: translate(-15vw, 0) rotate(-12deg); opacity: 0; }
-  8% { opacity: 0.9; }
-  92% { opacity: 0.9; }
+  8% { opacity: 0.35; }
+  92% { opacity: 0.35; }
   100% { transform: translate(115vw, -24vh) rotate(-12deg); opacity: 0; }
 }
 
 @keyframes fly-level {
   0% { transform: translate(-15vw, 0) rotate(-1deg); opacity: 0; }
-  8% { opacity: 1; }
+  8% { opacity: 0.45; }
   50% { transform: translate(50vw, -1.5vh) rotate(-3deg); }
-  92% { opacity: 1; }
+  92% { opacity: 0.45; }
   100% { transform: translate(115vw, -3vh) rotate(-1deg); opacity: 0; }
 }
 
@@ -1464,4 +1464,30 @@ body[data-screen="victory"] .flying-eitan {
   width: 150px;
   height: auto;
   filter: drop-shadow(0 0 18px rgba(229, 35, 42, 0.45));
+}
+
+/* טקסט מסך הבית נשאר קריא גם כשמטוס חולף מאחוריו */
+.splash-subtitle,
+.splash-credit {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 6px #000, 0 0 12px #000, 0 2px 3px #000;
+}
+
+/* כותרת איתן במסך הבית בפונט אפרסק */
+@font-face {
+  font-family: "Afarsek";
+  src: url("assets/fonts/afarsek-v4.otf") format("opentype");
+  font-display: block;
+}
+
+.splash-title-text {
+  font-family: "Afarsek", "Rubik", sans-serif;
+  font-weight: 400;
+  font-size: clamp(5rem, 30vw, 8.5rem);
+  /* מרווח בין האותיות; הריפוד מאזן את הרווח העודף אחרי האות האחרונה כדי שהמילה תישאר ממורכזת */
+  letter-spacing: 0.09em;
+  padding-right: 0.09em;
+  -webkit-text-stroke: 12px #ffffff;
+  filter: drop-shadow(0 5px 0 #8f1418) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.7));
 }
