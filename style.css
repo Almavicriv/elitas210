@@ -1484,7 +1484,7 @@ body[data-screen="victory"] .flying-eitan {
 .splash-title-text {
   font-family: "Afarsek", "Rubik", sans-serif;
   font-weight: 400;
-  font-size: clamp(3.4rem, 19vw, 6rem);
+  font-size: clamp(2.8rem, 15vw, 4.8rem);
   /* מרווח בין האותיות; הריפוד מאזן את הרווח העודף אחרי האות האחרונה כדי שהמילה תישאר ממורכזת */
   letter-spacing: 0.09em;
   padding-right: 0.09em;
