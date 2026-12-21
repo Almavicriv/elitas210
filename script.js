@@ -34,7 +34,8 @@
   var BOARD_BOTTOM = BOARD_TOP + 6 * BOARD_STEP_GAP;
   var BOARD_RIGHT = BOARD_LEFT + 10 * BOARD_STEP_GAP;
   // צורת המטוס (מבט מלמעלה, החרטום פונה ימינה) — זהה למטוסים המעופפים ב-index.html
-  var PLANE_PATH = "M12,0 C12,-1.5 10.5,-2.2 8.5,-2.2 L3,-2.2 L-2,-11 L-5,-11 L-2.5,-2.2 L-8,-2.2 L-10.5,-6.5 L-12.5,-6.5 L-11.5,0 L-12.5,6.5 L-10.5,6.5 L-8,2.2 L-2.5,2.2 L-5,11 L-2,11 L3,2.2 L8.5,2.2 C10.5,2.2 12,1.5 12,0 Z";
+  // מטוס איתן במבט מלמעלה: כנפיים ארוכות וצרות, חרטום מעוגל, מדחף דוחף מאחור, שני זנבונים וזנב ביניהם; החור בין הזנבונים בזכות fill-rule evenodd
+  var PLANE_PATH = "M10.4,0 C10.4,-2 8.8,-2.6 6.4,-2.6 C4.4,-2.6 3,-2.2 2.2,-1.9 L1.6,-11.3 Q1.5,-12 0.8,-12 L-0.5,-12 Q-1.2,-12 -1.2,-11.3 L-1.2,-4.3 L-9.2,-4.3 L-9.2,-5.2 L-11.2,-5.2 L-11.2,5.2 L-9.2,5.2 L-9.2,4.3 L-1.2,4.3 L-1.2,11.3 Q-1.2,12 -0.5,12 L0.8,12 Q1.5,12 1.6,11.3 L2.2,1.9 C3,2.2 4.4,2.6 6.4,2.6 C8.8,2.6 10.4,2 10.4,0 Z M-1.2,-3.1 L-9.2,-3.1 L-9.2,3.1 L-1.2,3.1 L-1.2,1.5 L-4.4,1 L-4.4,2 L-5.2,2 L-5.2,-2 L-4.4,-2 L-4.4,-1 L-1.2,-1.5 Z";
   var PLANE_SCALE = 0.82;
   var PLANE_STEP_MS = 200;
   var PLANE_OFFSETS = [
@@ -552,7 +553,7 @@
     svg.setAttribute("viewBox", "-13 -12 26 24");
     svg.setAttribute("class", "team-plane-icon");
     svg.setAttribute("aria-hidden", "true");
-    svg.appendChild(svgEl("path", { d: PLANE_PATH, fill: color }));
+    svg.appendChild(svgEl("path", { d: PLANE_PATH, fill: color, "fill-rule": "evenodd" }));
     return svg;
   }
 
@@ -655,7 +656,7 @@
     var toOffsets = groupOffsets(targets);
     var planes = g.teams.map(function (team, idx) {
       var plane = svgEl("g", { class: "track-plane" });
-      plane.appendChild(svgEl("path", { d: PLANE_PATH, fill: team.color }));
+      plane.appendChild(svgEl("path", { d: PLANE_PATH, fill: team.color, "fill-rule": "evenodd" }));
       var title = svgEl("title", {});
       title.textContent = team.name + " — משבצת " + team.position;
       plane.appendChild(title);
